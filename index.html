@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Virtual Try-On</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+
+    <!-- ============ LEFT / CENTER : CAMERA STAGE ============ -->
+    <main class="stage" id="stage">
+      <video id="video" playsinline webkit-playsinline autoplay muted></video>
+      <canvas id="output"></canvas>
+
+      <!-- purple corner scanning frame -->
+      <div class="scan-frame" aria-hidden="true">
+        <span class="corner tl"></span>
+        <span class="corner tr"></span>
+        <span class="corner bl"></span>
+        <span class="corner br"></span>
+      </div>
+
+      <!-- HUD elements kept in DOM for ui.js, hidden by CSS in this theme -->
+      <div class="hud hidden-ui" id="hud" hidden><span class="hud-dot"></span><span id="fps">-- FPS</span></div>
+      <div class="lite-badge hidden-ui" id="liteBadge" hidden>Lite mode</div>
+      <div class="reco-banner hidden-ui" id="recoBanner" hidden>
+        <span class="reco-star">✦</span><span id="recoText"></span>
+      </div>
+      <div class="stage-controls hidden-ui" id="stageControls" hidden>
+        <button class="icon-btn" id="toggleBtn" title="Compare original"><span class="icon-eye"></span></button>
+      </div>
+      <div class="compare-badge" id="compareBadge" hidden>Original</div>
+
+      <!-- loading -->
+      <div class="overlay" id="loading">
+        <div class="spinner"></div>
+        <p class="overlay-title">Reading your face</p>
+        <p class="overlay-sub">Setting up the mirror…</p>
+      </div>
+
+      <!-- error -->
+      <div class="overlay overlay--error" id="errorScreen" hidden>
+        <div class="error-glyph">⊘</div>
+        <p class="overlay-title" id="errorTitle">Camera blocked</p>
+        <p class="overlay-sub" id="errorSub">Allow camera access to try the glasses on.</p>
+        <button class="btn-outline" id="retryBtn">Try again</button>
+      </div>
+
+      <!-- start gate -->
+      <div class="overlay overlay--gate" id="startGate">
+        <div class="gate-shades">▭▭</div>
+        <p class="overlay-title">See them on your face</p>
+        <p class="overlay-sub">We use your front camera. Nothing leaves this device.</p>
+        <button class="btn-primary" id="startBtn">Open camera</button>
+      </div>
+
+      <!-- tracking hint -->
+      <div class="state-hint" id="stateHint" hidden></div>
+    </main>
+
+    <!-- ============ RIGHT : PRODUCT PANEL ============ -->
+    <aside class="panel">
+      <header class="panel-head">
+        <h1 class="panel-title">VIRTUAL TRY ON</h1>
+        <button class="btn-primary download-btn" id="captureBtn">DOWNLOAD</button>
+      </header>
+
+      <!-- tray title kept for ui.js (sets selected product name); shown subtly -->
+      <div class="panel-sub" id="tray">
+        <span id="trayTitle">Collection</span>
+        <button class="filter-link" id="filterBtn">Filters</button>
+      </div>
+
+      <!-- product grid (desktop) / horizontal carousel (mobile) -->
+      <div class="carousel" id="carousel"><!-- cards injected by ui.js --></div>
+    </aside>
+  </div>
+
+  <!-- ============ PRODUCT DETAILS DRAWER (kept; restyled) ============ -->
+  <div class="drawer" id="drawer" hidden>
+    <div class="drawer-sheet">
+      <button class="drawer-close" id="drawerClose">✕</button>
+      <div class="drawer-img"><img id="drawerImg" alt="" crossorigin="anonymous"></div>
+      <div class="drawer-brand" id="drawerBrand">Ray-Ban</div>
+      <div class="drawer-name" id="drawerName">Classic</div>
+      <div class="drawer-match" id="drawerMatch" hidden></div>
+      <div class="fit-pill" id="drawerFit" hidden></div>
+      <div class="drawer-reco" id="drawerReco" hidden></div>
+      <div class="drawer-colors" id="drawerColors"></div>
+      <div class="drawer-meta">
+        <span class="drawer-price" id="drawerPrice"></span>
+        <span class="drawer-size" id="drawerSize"></span>
+      </div>
+      <div class="drawer-actions">
+        <button class="btn-fav lg" id="drawerFav" title="Wishlist">♥</button>
+        <button class="btn-outline grow" id="drawerTry">Try On</button>
+        <button class="btn-primary grow" id="drawerBuy">Add to Cart</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ FILTER SHEET (kept; restyled) ============ -->
+  <div class="drawer filter-sheet" id="filterSheet" hidden>
+    <div class="drawer-sheet">
+      <button class="drawer-close" id="filterClose">✕</button>
+      <div class="drawer-name" style="margin-bottom:14px">Filters</div>
+      <div class="filter-body" id="filterBody"></div>
+      <div class="drawer-actions">
+        <button class="btn-outline grow" id="filterClear">Clear</button>
+        <button class="btn-primary grow" id="filterApply">Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SCREENSHOT MODAL (kept; restyled) ============ -->
+  <div class="shot-modal" id="shotModal" hidden>
+    <div class="shot-card">
+      <img id="shotImg" alt="Your try-on" />
+      <div class="shot-actions">
+        <button class="btn-outline" id="shotClose">Close</button>
+        <button class="btn-outline" id="shotShare">Share</button>
+        <a class="btn-primary" id="shotSave" download="tryon.png">Save</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- hidden cart counter kept for ui.js references -->
+  <span id="cartCount" class="hidden-ui" hidden>0</span>
+
+  <!-- MediaPipe -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
+
+  <!-- app modules (unchanged order) -->
+  <script src="src/constants.js"></script>
+  <script src="src/utils.js"></script>
+  <script src="src/recommendation.js"></script>
+  <script src="src/products.js"></script>
+  <script src="src/camera.js"></script>
+  <script src="src/faceTracking.js"></script>
+  <script src="src/arRenderer.js"></script>
+  <script src="src/ui.js"></script>
+</body>
+</html>
