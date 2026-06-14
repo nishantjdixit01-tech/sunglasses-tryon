@@ -14,7 +14,7 @@
   --line-2:    #E2E2E2;
   --text:      #222222;
   --text-dim:  #888888;
-  --radius:    16px;
+  --radius:    2px;
   --safe-b:    env(safe-area-inset-bottom, 0px);
 }
 
@@ -162,7 +162,7 @@ body {
 .pcard.selected { border-color: var(--purple); box-shadow: 0 0 0 1px var(--purple); }
 .pcard-img {
   height: 78px; display: grid; place-items: center; cursor: pointer;
-  background: #fafafa; border-radius: 10px;
+  background: #fafafa; border-radius: 2px;
 }
 .pcard-img img { max-width: 82%; max-height: 66px; object-fit: contain; }
 
@@ -212,7 +212,7 @@ body {
 }
 .drawer-sheet {
   position: relative; width: 100%; max-width: 380px;
-  background: #fff; border-radius: 18px; padding: 24px;
+  background: #fff; border-radius: 2px; padding: 24px;
   box-shadow: 0 24px 60px rgba(0,0,0,.2);
 }
 .drawer.open .drawer-sheet { animation: pop-in .25s ease; }
@@ -301,6 +301,131 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* =========================================================
+   HOME / START HERO  (full-page landing before camera)
+   Premium fashion ecommerce, Apple-style minimalism.
+   Covers the viewport until ui.js sets [hidden] on start.
+   ========================================================= */
+.hero-gate {
+  position: fixed; inset: 0; z-index: 100;
+  background: #FAFAFA;
+  display: grid; place-items: center;
+  padding: 40px;
+  overflow-y: auto;
+}
+.hero-gate[hidden] { display: none; }   /* ui.js toggles this */
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 55% 1fr;
+  gap: 56px;
+  align-items: center;
+  width: 100%;
+  max-width: 1280px;
+  margin: auto;
+}
+
+/* LEFT — editorial image */
+.hero-media {
+  height: min(86vh, 760px);
+  border-radius: 32px;
+  overflow: hidden;
+  box-shadow: 0 30px 70px rgba(17,17,17,.14);
+}
+.hero-media img {
+  width: 100%; height: 100%;
+  object-fit: cover; display: block;
+}
+
+/* RIGHT — content */
+.hero-content { max-width: 460px; }
+
+.hero-badge {
+  display: inline-block;
+  padding: 7px 14px;
+  border-radius: 100px;
+  background: rgba(139,44,255,.08);
+  border: 1px solid rgba(139,44,255,.22);
+  color: var(--purple);
+  font-size: 11.5px; font-weight: 700; letter-spacing: .14em;
+  margin-bottom: 26px;
+}
+
+.hero-headline {
+  font-size: clamp(38px, 4.4vw, 60px);
+  line-height: 1.04;
+  font-weight: 800;
+  letter-spacing: -.025em;
+  color: #111111;
+  margin-bottom: 22px;
+}
+.hero-headline .accent { color: var(--purple); }
+
+.hero-desc {
+  font-size: 17px;
+  line-height: 1.6;
+  color: #666666;
+  margin-bottom: 36px;
+  max-width: 420px;
+}
+
+.hero-cta {
+  display: inline-block;
+  padding: 17px 38px;
+  border: none; border-radius: 2px;
+  background: var(--purple);
+  color: #fff;
+  font: inherit; font-size: 16px; font-weight: 700; letter-spacing: .01em;
+  cursor: pointer;
+  box-shadow: 0 14px 34px rgba(139,44,255,.28);
+  transition: transform .16s, box-shadow .2s, background .18s;
+}
+.hero-cta:hover { background: var(--purple-dk); box-shadow: 0 18px 40px rgba(139,44,255,.34); }
+.hero-cta:active { transform: translateY(1px) scale(.99); }
+
+.hero-trust {
+  list-style: none;
+  margin-top: 30px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.hero-trust li {
+  display: flex; align-items: center; gap: 11px;
+  font-size: 14.5px; color: #444;
+}
+.hero-trust .tick {
+  display: grid; place-items: center;
+  width: 22px; height: 22px; flex-shrink: 0;
+  border-radius: 50%;
+  background: rgba(139,44,255,.1);
+  color: var(--purple);
+  font-size: 12px; font-weight: 800;
+}
+
+/* MOBILE — stack: image top, text below, full-width CTA */
+@media (max-width: 860px) {
+  .hero-gate { padding: 0; align-items: stretch; }
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+    align-content: start;
+    min-height: 100%;
+  }
+  .hero-media {
+    height: 42vh;
+    border-radius: 0 0 28px 28px;
+    box-shadow: 0 16px 36px rgba(17,17,17,.12);
+  }
+  .hero-content {
+    max-width: none;
+    padding: 28px 22px calc(34px + var(--safe-b));
+  }
+  .hero-badge { margin-bottom: 18px; }
+  .hero-headline { font-size: clamp(32px, 9vw, 44px); margin-bottom: 16px; }
+  .hero-desc { font-size: 15.5px; margin-bottom: 28px; }
+  .hero-cta { width: 100%; text-align: center; padding: 16px 0; font-size: 16px; }
+  .hero-trust { margin-top: 24px; }
 }
 
 [hidden] {

@@ -51,14 +51,6 @@
         <button class="btn-outline" id="retryBtn">Try again</button>
       </div>
 
-      <!-- start gate -->
-      <div class="overlay overlay--gate" id="startGate">
-        <div class="gate-shades">▭▭</div>
-        <p class="overlay-title">See them on your face</p>
-        <p class="overlay-sub">We use your front camera. Nothing leaves this device.</p>
-        <button class="btn-primary" id="startBtn">Open camera</button>
-      </div>
-
       <!-- tracking hint -->
       <div class="state-hint" id="stateHint" hidden></div>
     </main>
@@ -80,6 +72,35 @@
       <div class="carousel" id="carousel"><!-- cards injected by ui.js --></div>
     </aside>
   </div>
+
+  <!-- ============ HOME / START SCREEN (full-page hero) ============
+       Keeps id="startGate" + id="startBtn"; ui.js hides this on start. -->
+  <section class="hero-gate" id="startGate">
+    <div class="hero-grid">
+      <!-- LEFT: editorial hero image -->
+      <div class="hero-media">
+        <img src="hero.png" alt="Model trying on sunglasses styles" />
+      </div>
+
+      <!-- RIGHT: content -->
+      <div class="hero-content">
+        <span class="hero-badge">AI VIRTUAL TRY ON</span>
+        <h1 class="hero-headline">Find your <span class="accent">perfect frame</span> instantly</h1>
+        <p class="hero-desc">
+          Experience sunglasses before you buy. Try different styles instantly
+          with AI-powered face tracking.
+        </p>
+
+        <button class="hero-cta" id="startBtn">Start Virtual Try On</button>
+
+        <ul class="hero-trust">
+          <li><span class="tick">✓</span> No downloads required</li>
+          <li><span class="tick">✓</span> Instant preview</li>
+          <li><span class="tick">✓</span> Private on your device</li>
+        </ul>
+      </div>
+    </div>
+  </section>
 
   <!-- ============ PRODUCT DETAILS DRAWER (kept; restyled) ============ -->
   <div class="drawer" id="drawer" hidden>
